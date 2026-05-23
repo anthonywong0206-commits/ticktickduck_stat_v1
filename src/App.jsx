@@ -1,0 +1,10 @@
+import { useEffect, useState } from 'react'
+import Layout from './components/Layout.jsx'
+import Home from './pages/Home.jsx'
+import Attendance from './pages/Attendance.jsx'
+import Records from './pages/Records.jsx'
+import LeaveForm from './pages/LeaveForm.jsx'
+import Stats from './pages/Stats.jsx'
+import Settings from './pages/Settings.jsx'
+import { init, load, save } from './utils/storage.js'
+export default function App(){const [page,setPage]=useState('home');const [event,setEvent]=useState(null);const [attendance,setAttendance]=useState({});const [records,setRecords]=useState([]);const [categories,setCategories]=useState([]);const [settings,setSettings]=useState({password:'1234',dark:false});const [volunteer,setVolunteer]=useState(false);useEffect(()=>{init();setEvent(load('ttd_event',{}));setRecords(load('ttd_records',[]));setCategories(load('ttd_categories',[]));setSettings(load('ttd_settings',{password:'1234',dark:false}))},[]);useEffect(()=>{if(event)save('ttd_event',event)},[event]);useEffect(()=>save('ttd_records',records),[records]);useEffect(()=>save('ttd_categories',categories),[categories]);useEffect(()=>save('ttd_settings',settings),[settings]);useEffect(()=>{document.documentElement.classList.toggle('dark',!!settings.dark)},[settings.dark]);if(!event)return null;return <Layout page={page} setPage={setPage} volunteer={volunteer}>{page==='home'&&<Home event={event} setEvent={setEvent} categories={categories} setPage={setPage}/>} {page==='attendance'&&<Attendance event={event} attendance={attendance} setAttendance={setAttendance} records={records} setRecords={setRecords} volunteer={volunteer} setVolunteer={setVolunteer} settings={settings} setPage={setPage}/>} {page==='records'&&<Records records={records} setRecords={setRecords}/>} {page==='leave'&&<LeaveForm event={event}/>} {page==='stats'&&<Stats records={records} categories={categories}/>} {page==='settings'&&<Settings settings={settings} setSettings={setSettings} categories={categories} setCategories={setCategories} records={records} setRecords={setRecords} setEvent={setEvent}/>}</Layout>}
