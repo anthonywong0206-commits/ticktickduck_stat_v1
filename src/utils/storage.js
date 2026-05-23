@@ -1,10 +1,24 @@
-export const DEFAULT_CATEGORIES=['小組活動','講座','義工活動','戶外活動','健康活動','認知訓練','社交活動','運動活動','社區宣傳','其他']
-const mockParticipants=[['黃浩然','66440924','M0132'],['陳大文','67352533','M0312'],['李小明','91234567','M0001'],['張美儀','92345678','M0002'],['林志強','93456789','M0003'],['何婉婷','94567890','M0004'],['周家樂','95678901','M0005'],['吳佩珊','96789012','M0006']]
-const today=new Date().toISOString().slice(0,10)
-export const seedEvent={id:'demo-001',name:'樂齡同行情緒健康小組',category:'小組活動',sessions:3,dates:[today,today,today],time:'10:00-11:30',location:'長者中心活動室',isOutdoor:false,hasMemberId:true,emergencyName:'',emergencyPhone:'',participants:mockParticipants.map((p,i)=>({id:`p${i}`,name:p[0],phone:p[1],memberId:p[2]})),attendance:{}}
-export const seedRecords=[{id:'r1',event:{...seedEvent,name:'社區健康講座',category:'講座',sessions:1,dates:[today]},attendance:Object.fromEntries(mockParticipants.map((_,i)=>[`p${i}`,{0:i!==2}])),createdAt:new Date().toISOString()},{id:'r2',event:{...seedEvent,name:'戶外懷舊散步活動',category:'戶外活動',isOutdoor:true,sessions:1,dates:[today]},attendance:Object.fromEntries(mockParticipants.map((_,i)=>[`p${i}`,{0:i<6}])),createdAt:new Date().toISOString()}]
-export function load(key,fallback){try{return JSON.parse(localStorage.getItem(key))??fallback}catch{return fallback}}
-export function save(key,value){localStorage.setItem(key,JSON.stringify(value))}
-export function init(){if(!localStorage.getItem('ttd_categories'))save('ttd_categories',DEFAULT_CATEGORIES);if(!localStorage.getItem('ttd_event'))save('ttd_event',seedEvent);if(!localStorage.getItem('ttd_records'))save('ttd_records',seedRecords);if(!localStorage.getItem('ttd_settings'))save('ttd_settings',{password:'1234',dark:false})}
-export function parseParticipants(text,hasMemberId){return text.split(/\n+/).map(x=>x.trim()).filter(Boolean).map((line,i)=>{const parts=line.split(/[,	，]/).map(p=>p.trim());return {id:`p${Date.now()}-${i}`,name:parts[0]||`參加者${i+1}`,phone:parts[1]||'',memberId:hasMemberId?(parts[2]||''):''}})}
-export function attendanceRate(event,attendance){const total=(event.participants?.length||0)*(event.sessions||1);if(!total)return 0;let present=0;Object.values(attendance||{}).forEach(row=>Object.values(row||{}).forEach(v=>{if(v)present++}));return Math.round(present/total*100)}
+const KEY = 'tickTickDuckProV31';
+export const defaultCategories = ['小組活動','講座','義工活動','戶外活動','健康活動','認知訓練','社交活動','運動活動','社區宣傳','其他'];
+export const today = () => new Date().toISOString().slice(0,10);
+const seed = () => ({
+  categories: defaultCategories,
+  settings: { volunteerPassword: '1234', organisationName: '香港聖公會福利協會有限公司', darkMode: false },
+  currentEvent: {
+    id: crypto.randomUUID?.() || String(Date.now()), name: '樂齡同行情緒支援小組', category: '小組活動', location: '中心活動室', sessions: 3,
+    sessionDates: [today(), today(), today()], isOutdoor: false, hasMemberId: true,
+    participants: [
+      { id:'p1', name:'陳大文', phone:'91234567', memberId:'M001', emergencyName:'陳太', emergencyPhone:'91230000' },
+      { id:'p2', name:'李小明', phone:'92345678', memberId:'M002', emergencyName:'李先生', emergencyPhone:'92340000' },
+      { id:'p3', name:'OSCAR CHAN', phone:'93456789', memberId:'M003', emergencyName:'MARY CHAN', emergencyPhone:'93450000' }
+    ],
+    attendance: { p1: [true,true,false], p2: [true,false,true], p3: [true,true,true] }
+  },
+  records: [],
+  departures: []
+});
+export function loadState(){
+  try { const raw = localStorage.getItem(KEY); return raw ? { ...seed(), ...JSON.parse(raw) } : seed(); } catch { return seed(); }
+}
+export function saveState(state){ localStorage.setItem(KEY, JSON.stringify(state)); }
+export function resetState(){ const s = seed(); saveState(s); return s; }
